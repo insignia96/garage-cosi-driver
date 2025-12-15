@@ -1,0 +1,9 @@
+apiVersion: objectstorage.k8s.io/v1alpha1
+kind: BucketClass
+metadata:
+  name: garage-bucket-class
+driverName: garage.objectstorage.k8s.io
+deletionPolicy: Delete
+# Optional parameters can be passed to the driver
+# parameters:
+#   key: value

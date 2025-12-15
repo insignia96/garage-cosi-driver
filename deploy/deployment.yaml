@@ -1,0 +1,106 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: garage-cosi-driver
+  namespace: garage-cosi-system
+  labels:
+    app.kubernetes.io/name: garage-cosi-driver
+    app.kubernetes.io/component: driver
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: garage-cosi-driver
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: garage-cosi-driver
+        app.kubernetes.io/component: driver
+    spec:
+      serviceAccountName: garage-cosi-driver
+      containers:
+        # Garage COSI driver container
+        - name: driver
+          image: ghcr.io/iolson/garage-cosi-driver:latest
+          imagePullPolicy: Always
+          args:
+            - "--v=4"
+          env:
+            - name: GARAGE_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: garage-cosi-config
+                  key: GARAGE_ENDPOINT
+            - name: GARAGE_ADMIN_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: garage-cosi-config
+                  key: GARAGE_ADMIN_TOKEN
+            - name: GARAGE_S3_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: garage-cosi-config
+                  key: GARAGE_S3_ENDPOINT
+            - name: GARAGE_S3_REGION
+              valueFrom:
+                secretKeyRef:
+                  name: garage-cosi-config
+                  key: GARAGE_S3_REGION
+                  optional: true
+          volumeMounts:
+            - name: cosi-socket-dir
+              mountPath: /var/lib/cosi
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+
+        # COSI provisioner sidecar
+        - name: sidecar
+          image: gcr.io/k8s-staging-sig-storage/objectstorage-sidecar:v20230130-v0.1.0-24-gc0cf995
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--v=4"
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          volumeMounts:
+            - name: cosi-socket-dir
+              mountPath: /var/lib/cosi
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+
+      volumes:
+        - name: cosi-socket-dir
+          emptyDir: {}

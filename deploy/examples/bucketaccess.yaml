@@ -1,0 +1,11 @@
+apiVersion: objectstorage.k8s.io/v1alpha1
+kind: BucketAccess
+metadata:
+  name: my-bucket-access
+  namespace: default
+spec:
+  bucketClaimName: my-bucket-claim
+  bucketAccessClassName: garage-bucket-access-class
+  credentialsSecretName: my-bucket-credentials
+  # The driver will create a Secret named "my-bucket-credentials" in the same namespace
+  # containing the S3 credentials: accessKeyID, accessSecretKey, endpoint, region
