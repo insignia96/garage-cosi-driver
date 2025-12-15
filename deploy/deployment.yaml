@@ -26,7 +26,7 @@ spec:
       containers:
         # Garage COSI driver container
         - name: driver
-          image: ghcr.io/iolson/garage-cosi-driver:latest
+          image: ghcr.io/insignia96/garage-cosi-driver:latest
           imagePullPolicy: Always
           args:
             - "--v=4"

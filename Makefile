@@ -2,7 +2,7 @@
 
 # Variables
 BINARY_NAME := garage-cosi-driver
-IMAGE_REGISTRY ?= ghcr.io/iolson
+IMAGE_REGISTRY ?= ghcr.io/insignia96
 IMAGE_NAME := $(IMAGE_REGISTRY)/$(BINARY_NAME)
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
 
